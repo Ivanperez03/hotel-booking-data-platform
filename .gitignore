@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.duckdb
+*.duckdb.wal
+data/raw/*
+!data/raw/.gitkeep
+.env
+.dlt/secrets.toml
+transform/target/
+transform/logs/
+transform/dbt_packages/
+.vscode/
+.pytest_cache/
