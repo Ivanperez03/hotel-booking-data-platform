@@ -16,17 +16,19 @@ from booking_system import get_changes
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "warehouse.duckdb"
 
 
-# TODO 1: turn this function into a dlt resource called "bookings".
-# If a booking arrives again, its row must be updated, not duplicated.
-def bookings(start: date, end: date):
-    # TODO 2: yield the changes that the booking system returns for these dates.
-    raise NotImplementedError
+
+@dlt.resource(name='bookings', write_disposition='merge', primary_key='booking_id')
+def bookings(start: date, end: date): 
+    yield from get_changes(start, end)
 
 
 def load(start: date, end: date, database: Path = DATABASE) -> None:
-    # TODO 3: create a dlt pipeline called "bookings" that writes to the DuckDB file in
-    # `database`, inside the dataset "raw". Then run it with the resource and print the result.
-    raise NotImplementedError
+    pipeline = dlt.pipeline(
+        pipeline_name = 'bookings',
+        destination = dlt.destinations.duckdb(str(database)),
+        dataset_name = 'raw',
+    )
+    print(pipeline.run(bookings(start, end)))
 
 
 def main() -> None:
