@@ -11,3 +11,4 @@ transform/logs/
 transform/dbt_packages/
 .vscode/
 .pytest_cache/
+transform/.user.yml

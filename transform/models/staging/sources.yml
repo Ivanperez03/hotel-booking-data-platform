@@ -1,0 +1,6 @@
+sources:
+  - name: raw
+    description: Data exactly as it arrives from the booking system.
+    tables:
+      - name: bookings
+        description: One row per booking version. A booking can have several.

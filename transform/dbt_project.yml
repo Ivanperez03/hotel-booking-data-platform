@@ -1,0 +1,12 @@
+name: hotel_bookings
+version: "1.0"
+config-version: 2
+profile: hotel_bookings
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  hotel_bookings:
+    staging:
+      +materialized: view
