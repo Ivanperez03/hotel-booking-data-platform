@@ -35,6 +35,13 @@ latest as (
     from typed
 )
 
-select * exclude (version_rank)
+select
+    * exclude (version_rank),
+    nullif(concat_ws('; ',
+        case when average_daily_rate < 0 then 'negative price' end,
+        case when average_daily_rate > 5000 then 'price too high' end, 
+        case when adults + babies + coalesce(children, 0) < 1 then 'no guests' end, 
+        case when nights < 1 then 'no nights' end 
+    ), '') as rejection_reason
 from latest
 where version_rank = 1

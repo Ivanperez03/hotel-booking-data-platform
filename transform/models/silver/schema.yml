@@ -1,0 +1,19 @@
+models:
+  - name: bookings
+    description: One row per valid booking, in its latest state.
+    columns:
+      - name: booking_id
+        data_tests:
+          - unique
+          - not_null
+      - name: reservation_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Booked', 'Check-Out', 'Canceled', 'No-Show']
+      - name: arrival_date
+        data_tests: 
+          - not_null
+      - name: average_daily_rate
+        data_tests:
+          - not_null

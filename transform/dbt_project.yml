@@ -10,3 +10,5 @@ models:
   hotel_bookings:
     staging:
       +materialized: view
+    silver:
+      +materialized: table
