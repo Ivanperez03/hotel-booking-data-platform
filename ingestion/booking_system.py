@@ -18,13 +18,13 @@ from pathlib import Path
 CSV_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "hotel_bookings.csv"
 MISSING = {"", "NA", "NULL"}
 
-
+"""
+Yield each booking created or updated between start and end, both included.
+A booking that changed twice in the period is returned once, in its latest state.
+"""
 def get_changes(start: date, end: date, csv_path: Path = CSV_PATH) -> Iterator[dict]:
-    """Yield each booking created or updated between start and end, both included.
-
-    A booking that changed twice in the period is returned once, in its latest state.
-    """
     with csv_path.open(encoding="utf-8", newline="") as file:
+        # For each line of the dataset 
         for booking_id, raw in enumerate(csv.DictReader(file), start=1):
             row = {key: None if value in MISSING else value for key, value in raw.items()}
             arrival = datetime.strptime(
@@ -33,6 +33,7 @@ def get_changes(start: date, end: date, csv_path: Path = CSV_PATH) -> Iterator[d
                 "%Y %B %d",
             ).date()
             booked_on = arrival - timedelta(days=int(raw["lead_time"]))
+            # Last status change 
             closed_on = date.fromisoformat(raw["reservation_status_date"])
 
             row["booking_id"] = booking_id
