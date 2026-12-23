@@ -1,0 +1,36 @@
+models:
+  - name: cancellations_by_channel
+    description: Cancellation rate of each distribution channel, over all valid bookings.
+    columns:
+      - name: distribution_channel
+        description: How the booking reached the hotel.
+      - name: bookings
+        description: Number of valid bookings.
+      - name: canceled_bookings
+        description: Number of those bookings that were canceled or were no-shows.
+      - name: cancellation_rate
+        description: Percentage of bookings that were canceled, from 0 to 100.
+
+  - name: monthly_revenue
+    description: Stays, nights and revenue per hotel and month of arrival. Canceled bookings are excluded.
+    columns:
+      - name: hotel
+        description: Hotel that was booked.
+      - name: arrival_month
+        description: First day of the month of arrival.
+      - name: stays
+        description: Number of bookings that were not canceled.
+      - name: nights_sold
+        description: Total nights of those stays.
+      - name: revenue
+        description: Sum of nights multiplied by average daily rate. Counted in full in the month of arrival.
+
+  - name: daily_occupancy
+    description: Occupied rooms per hotel and night. Canceled bookings are excluded.
+    columns:
+      - name: hotel
+        description: Hotel that was booked.
+      - name: night
+        description: Night the room was occupied. The departure day is not included.
+      - name: occupied_rooms
+        description: Number of rooms occupied that night.

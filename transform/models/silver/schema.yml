@@ -3,17 +3,57 @@ models:
     description: One row per valid booking, in its latest state.
     columns:
       - name: booking_id
+        description: Identifier of the booking. Generated at ingestion, because the source has none.
         data_tests:
           - unique
           - not_null
+      - name: hotel
+        description: Hotel that was booked, City Hotel or Resort Hotel.
+      - name: booked_on
+        description: Date the booking was made. Calculated as arrival date minus lead time.
+      - name: arrival_date
+        description: Planned date of arrival.
+        data_tests:
+          - not_null
+      - name: lead_time_days
+        description: Days between making the booking and the arrival date.
+      - name: nights
+        description: Total nights booked, weekend nights plus week nights.
+      - name: adults
+        description: Number of adults.
+      - name: children
+        description: Number of children. Empty when the source does not say.
+      - name: babies
+        description: Number of babies.
+      - name: average_daily_rate
+        description: Average price per night. Assumed to be in euros, because the source does not state the currency.
+        data_tests:
+          - not_null
+      - name: is_canceled
+        description: True if the booking was canceled or the customer did not arrive. Empty while the outcome is unknown.
+      - name: country
+        description: Country of origin of the customer, as a country code. Can be empty.
+      - name: market_segment
+        description: Type of customer or sale, such as Online TA (online travel agency), Groups or Corporate.
+      - name: distribution_channel
+        description: How the booking reached the hotel, such as TA/TO (travel agencies and tour operators) or Direct.
+      - name: deposit_type
+        description: No Deposit, Refundable (part of the stay was paid in advance) or Non Refund (all of it was).
+      - name: customer_type
+        description: Type of booking, Transient, Transient-Party, Contract or Group.
       - name: reservation_status
+        description: Latest known status of the booking.
         data_tests:
           - accepted_values:
               arguments:
                 values: ['Booked', 'Check-Out', 'Canceled', 'No-Show']
-      - name: arrival_date
-        data_tests: 
-          - not_null
-      - name: average_daily_rate
-        data_tests:
-          - not_null
+      - name: updated_on
+        description: Date of the latest change to the booking.
+
+  - name: quarantined_bookings
+    description: >
+      One row per booking that breaks at least one quality rule, in its latest state.
+      It has the same columns as bookings, plus the reason.
+    columns:
+      - name: rejection_reason
+        description: Rules the booking breaks, separated by semicolons.
