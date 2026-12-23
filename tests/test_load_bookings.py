@@ -33,16 +33,16 @@ def test_loading_a_day_twice_does_not_duplicate(database):
     assert query(database, "select count(*) from raw.bookings") == (384,)
 
 
-def test_later_changes_update_the_booking(database):
-    still_open = """
-        select count(*) from raw.bookings
-        where booked_on = date '2016-03-01' and reservation_status = 'Booked'
+def test_later_changes_are_kept_as_new_versions(database):
+    versions = """
+        select count(*), count(distinct booking_id) from raw.bookings
+        where booked_on = date '2016-03-01'
     """
     load(DAY, DAY, database)
-    assert query(database, still_open) == (243,)
+    before = query(database, versions)
+    assert before[0] == before[1]
 
     load(date(2016, 3, 2), date(2016, 3, 31), database)
-    assert query(database, still_open) == (108,)
-    assert query(
-        database, "select count(*) = count(distinct booking_id) from raw.bookings"
-    ) == (True,)
+    after = query(database, versions)
+    assert after[1] == before[1]
+    assert after[0] == before[0] + 135

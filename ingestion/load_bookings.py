@@ -16,8 +16,8 @@ from booking_system import get_changes
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "warehouse.duckdb"
 
 
-
-@dlt.resource(name='bookings', write_disposition='merge', primary_key='booking_id')
+# update_on in merge is crucial
+@dlt.resource(name='bookings', write_disposition='merge', primary_key=('booking_id', 'updated_on'))
 def bookings(start: date, end: date): 
     yield from get_changes(start, end)
 
