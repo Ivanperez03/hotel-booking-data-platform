@@ -2,7 +2,7 @@
 
 An end-to-end data platform that takes hotel bookings from raw files to a cancellation prediction.
 
-> **Status:** in progress. Ingestion, data models and quality tests are done; the dashboard is next.
+> **Status:** in progress. Ingestion, data models, quality tests and the dashboard are done; the cancellation model is next.
 
 ## Architecture
 
@@ -21,7 +21,7 @@ flowchart LR
 - [x] Project setup and dataset download
 - [x] Daily ingestion
 - [x] Models and data quality tests
-- [ ] Dashboard
+- [x] Dashboard
 - [ ] Cancellation model
 - [ ] Daily orchestration
 
@@ -48,6 +48,13 @@ cd transform
 uv run dbt build
 ```
 
+Go back to the project root and open the dashboard at http://localhost:8501:
+
+```bash
+cd ..
+uv run streamlit run dashboard/app.py
+```
+
 Run the code tests from the project root with `uv run pytest`.
 
 ## Data layers
@@ -69,6 +76,21 @@ No booking is dropped silently. Bookings that break a rule go to `quarantined_bo
 | Quarantined | 827 |
 
 The rules and the meaning of each metric are in the [business glossary](docs/glossary.md). Every column is described next to its model, in [silver](transform/models/silver/schema.yml) and [gold](transform/models/gold/schema.yml).
+
+## Dashboard
+
+![Overview page with key figures, monthly revenue and cancellations by channel](docs/dashboard.png)
+
+| File | What it does |
+|---|---|
+| `dashboard/app.py` | Entry point and navigation |
+| `dashboard/views/` | One file per page: overview, cancellations, revenue and occupancy |
+| `dashboard/data.py` | Queries to the gold tables |
+| `dashboard/charts.py` | Charts |
+| `dashboard/ui.py` | Style, cards and filters shared by the pages |
+| `.streamlit/config.toml` | Theme, server and security settings |
+
+The dashboard opens the warehouse in read-only mode, only queries aggregated tables, and is only reachable from the computer that runs it. It has no login, so add one before publishing it.
 
 ## How daily data is simulated
 
