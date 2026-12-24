@@ -2,7 +2,7 @@
 
 An end-to-end data platform that takes hotel bookings from raw files to a cancellation prediction.
 
-> **Status:** in progress. Ingestion, data models, quality tests, the dashboard and the cancellation model are done; daily orchestration is next.
+> **Status:** version 1 works from end to end on a local computer, from daily ingestion to the cancellation risk.
 
 ## Results at a glance
 
@@ -24,6 +24,8 @@ flowchart LR
     D --> E[Dashboard<br/>Streamlit]
     D --> F[Cancellation model<br/>LightGBM]
     G[Airflow] -. runs daily .-> B
+    G -.-> D
+    G -.-> F
 ```
 
 ## Roadmap
@@ -33,7 +35,7 @@ flowchart LR
 - [x] Models and data quality tests
 - [x] Dashboard
 - [x] Cancellation model
-- [ ] Daily orchestration
+- [x] Daily orchestration
 
 ## Getting started
 
@@ -73,6 +75,8 @@ uv run streamlit run dashboard/app.py
 ```
 
 Run the code tests from the project root with `uv run pytest`.
+
+To run everything automatically each day, see [Daily orchestration](#daily-orchestration).
 
 ## Data layers
 
@@ -152,6 +156,45 @@ What the model looks at the most:
 
 **Limits of these results.** The three limits were compared on the same bookings used to check the model, so the results may be slightly optimistic. The highest risks are mostly group bookings, where an agency cancels many rooms at once.
 
+## Daily orchestration
+
+Airflow runs the pipeline every day at midnight. Each task starts only if the previous one succeeded:
+
+`load_bookings` → `transform` → `predict`
+
+![Airflow page with the three daily tasks in green](docs/airflow.png)
+
+- **Which day it loads:** the day that has just ended, so no booking made late at night is missed.
+- **If a task fails:** it is retried twice, five minutes apart. The next tasks do not run, so no risk is calculated from incomplete data.
+- **Running a day again is safe:** bookings are merged by identifier and date, so nothing is duplicated.
+- **Training is not part of the daily run:** the saved model is reused until `ml/train.py` is run again.
+
+Airflow is installed in its own environment, because its many dependencies could clash with those of the project:
+
+```bash
+uv venv ~/airflow-venv --python 3.12
+uv pip install --python ~/airflow-venv/bin/python "apache-airflow==3.4.1" \
+  --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+```
+
+Start it from the project root, on Linux, macOS or WSL, after training the model once:
+
+```bash
+export PATH="$HOME/airflow-venv/bin:$PATH"
+export AIRFLOW__CORE__DAGS_FOLDER="$PWD/orchestration/dags"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW__API__HOST=127.0.0.1
+airflow standalone
+```
+
+Open http://localhost:8080 with the user `admin` and the password shown in the terminal, and switch on `hotel_bookings`.
+
+The dataset ends in September 2017, so today's runs find no new bookings. To run the pipeline as if it were a day with data:
+
+```bash
+airflow dags test hotel_bookings 2017-08-16
+```
+
 ## How daily data is simulated
 
 The dataset only holds the final state of each booking. `ingestion/booking_system.py` rebuilds when each booking was made and when its status last changed, so the pipeline can ask what is new on a given day. The outcome stays empty until the day it was known.
@@ -160,6 +203,7 @@ Other details that may have changed over time, such as the assigned room, always
 
 ## Known limitations
 
+- Everything runs on one computer, so the daily run only happens while it is on and Airflow is open.
 - The dataset does not say how many rooms each hotel has, so occupancy is a number of rooms, not a percentage.
 - The source has no booking identifier. 31,994 rows are exact copies of another row, and there is no way to tell whether they are errors or separate bookings, so all of them are kept.
 
