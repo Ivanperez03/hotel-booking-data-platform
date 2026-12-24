@@ -6,7 +6,6 @@ Usage:
 
 from pathlib import Path
 from lightgbm import LGBMClassifier
-from sklearn.metrics import precision_score, recall_score
 from sklearn.metrics import accuracy_score, precision_score, recall_score
 
 import duckdb
