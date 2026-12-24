@@ -115,9 +115,10 @@ A LightGBM model gives each booking a risk of being canceled, so the hotel knows
 
 It learns from arrivals before May 2017 and is checked with the 22,136 that came later:
 
-| Measure | Always answering "not canceled" | Model |
+| Measure | Always answering "not canceled" | Model, with the limit of 0.4 |
 |---|---|---|
-| Accuracy | 59% | 70% |
+| Accuracy | 59% | 67% |
+| Cancellations caught | 0% | 80% |
 
 The hotel is warned when the risk is above 0.4. This limit was chosen by comparing three values, because an empty room costs more than an extra call:
 
@@ -146,7 +147,7 @@ What the model looks at the most:
 **Avoiding data leakage.** The model only uses what the hotel knows on the day of the booking:
 
 - `reservation_status` and `updated_on` are left out because they reveal the outcome.
-- `deposit_type` is left out because it includes payments made after the booking. Without it, accuracy goes from 71% to 70%.
+- `deposit_type` is left out because it includes payments made after the booking. Without it, accuracy goes from 71% to 70% (with the default limit of 0.5).
 - `country` is left out because hotels often correct it at check-in, which canceled bookings never reach.
 
 **Limits of these results.** The three limits were compared on the same bookings used to check the model, so the results may be slightly optimistic. The highest risks are mostly group bookings, where an agency cancels many rooms at once.

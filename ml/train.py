@@ -5,10 +5,11 @@ Usage:
 """
 
 from pathlib import Path
-
-import duckdb
 from lightgbm import LGBMClassifier
 from sklearn.metrics import precision_score, recall_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score
+
+import duckdb
 
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "warehouse.duckdb"
 MODEL_FILE = DATABASE.with_name("cancellation_model.txt")
@@ -53,6 +54,7 @@ print("Accuracy in test:", model.score(test[FEATURES], test[TARGET]))
 risk = model.predict_proba(test[FEATURES])[:, 1]
 warning = risk > LIMIT
 
+print("Accuracy with the limit:", accuracy_score(test[TARGET], warning))
 print("Cancellations caught:", recall_score(test[TARGET], warning))
 print("Warnings that were right:", precision_score(test[TARGET], warning))
 
