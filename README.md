@@ -23,6 +23,8 @@ flowchart LR
 Requires [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/Ivanperez03/hotel-booking-data-platform.git
+cd hotel-booking-data-platform
 uv sync
 uv run python ingestion/download_dataset.py
 ```
