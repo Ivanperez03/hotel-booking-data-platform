@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 import data
 
 APP = Path(__file__).resolve().parents[1] / "dashboard" / "app.py"
-PAGES = ["overview", "cancellations", "revenue", "occupancy"]
+PAGES = ["overview", "cancellations", "revenue", "occupancy", "risk"]
 
 
 @pytest.fixture
@@ -30,6 +30,18 @@ def warehouse(tmp_path, monkeypatch):
                 select hotel, night::date as night, 10 as occupied_rooms
                 from unnest(['City Hotel', 'Resort Hotel']) as h(hotel),
                     range(date '2015-09-01', date '2017-09-05', interval 1 day) as n(night);
+            create table analytics.bookings as
+                select * from (values
+                    (1, 'City Hotel', date '2017-07-01', 2, 'Direct', 100.00, true),
+                    (2, 'City Hotel', date '2017-07-02', 1, 'Groups', 80.00, false),
+                    (3, 'Resort Hotel', date '2017-07-03', 3, 'Direct', 90.00, true),
+                    (4, 'Resort Hotel', date '2017-07-04', 1, 'Direct', 70.00, false))
+                as t(booking_id, hotel, arrival_date, nights, market_segment,
+                     average_daily_rate, is_canceled);
+            create schema ml;
+            create table ml.booking_risk as
+                select * from (values (1, 1.0, true), (2, 0.5, true), (3, 0.3, false),
+                    (4, 0.0, false)) as t(booking_id, risk, warning);
         """)
     monkeypatch.setattr(data, "DATABASE", path)
     st.cache_data.clear()
@@ -69,6 +81,14 @@ def test_filters_change_the_figures(warehouse):
     assert figures(page)["Nights sold"] == "40"
     page.selectbox(key="period").set_value("Last 12 months").run()
     assert figures(page)["Nights sold"] == "120"
+
+
+def test_risk_page_counts_calls_and_hits(warehouse):
+    page = open_page("risk")
+    assert figures(page)["Bookings to call"] == "2 of 4"
+    assert figures(page)["Cancellations caught"] == "50%"
+    assert figures(page)["Warnings that were right"] == "50%"
+    assert list(page.dataframe[0].value["booking_id"]) == [1, 2]
 
 
 def test_small_channels_are_named_but_not_charted(warehouse):

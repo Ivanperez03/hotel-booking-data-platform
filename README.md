@@ -2,7 +2,17 @@
 
 An end-to-end data platform that takes hotel bookings from raw files to a cancellation prediction.
 
-> **Status:** in progress. Ingestion, data models, quality tests and the dashboard are done; the cancellation model is next.
+> **Status:** in progress. Ingestion, data models, quality tests, the dashboard and the cancellation model are done; daily orchestration is next.
+
+## Results at a glance
+
+- **The model catches 80% of cancellations** on 22,136 bookings it had never seen, and 57% of its warnings are right. To do so it warns about 57% of the bookings, so the hotel starts with the highest risks.
+- **The risk can be trusted.** Of the bookings with a risk between 70% and 80%, 79% were canceled.
+- **Lead time matters most.** Only 10% of bookings made a week or less before arrival are canceled, against 57% of those made more than 180 days before.
+
+![Share of canceled bookings for each level of risk](docs/risk.png)
+
+See [how the model works](#cancellation-model) and its limits.
 
 ## Architecture
 
@@ -22,7 +32,7 @@ flowchart LR
 - [x] Daily ingestion
 - [x] Models and data quality tests
 - [x] Dashboard
-- [ ] Cancellation model
+- [x] Cancellation model
 - [ ] Daily orchestration
 
 ## Getting started
@@ -48,10 +58,17 @@ cd transform
 uv run dbt build
 ```
 
-Go back to the project root and open the dashboard at http://localhost:8501:
+Go back to the project root, train the cancellation model and give a risk to each booking:
 
 ```bash
 cd ..
+uv run python ml/train.py
+uv run python ml/predict.py
+```
+
+Open the dashboard at http://localhost:8501:
+
+```bash
 uv run streamlit run dashboard/app.py
 ```
 
@@ -84,13 +101,55 @@ The rules and the meaning of each metric are in the [business glossary](docs/glo
 | File | What it does |
 |---|---|
 | `dashboard/app.py` | Entry point and navigation |
-| `dashboard/views/` | One file per page: overview, cancellations, revenue and occupancy |
-| `dashboard/data.py` | Queries to the gold tables |
+| `dashboard/views/` | One file per page: overview, cancellations, revenue, occupancy and cancellation risk |
+| `dashboard/data.py` | Queries to the gold tables and the predictions |
 | `dashboard/charts.py` | Charts |
 | `dashboard/ui.py` | Style, cards and filters shared by the pages |
 | `.streamlit/config.toml` | Theme, server and security settings |
 
-The dashboard opens the warehouse in read-only mode, only queries aggregated tables, and is only reachable from the computer that runs it. It has no login, so add one before publishing it.
+The dashboard opens the warehouse in read-only mode, shows no personal data, and is only reachable from the computer that runs it. It has no login, so add one before publishing it.
+
+## Cancellation model
+
+A LightGBM model gives each booking a risk of being canceled, so the hotel knows who to call first.
+
+It learns from arrivals before May 2017 and is checked with the 22,136 that came later:
+
+| Measure | Always answering "not canceled" | Model |
+|---|---|---|
+| Accuracy | 59% | 70% |
+
+The hotel is warned when the risk is above 0.4. This limit was chosen by comparing three values, because an empty room costs more than an extra call:
+
+| Limit | Cancellations caught | Warnings that were right |
+|---|---|---|
+| 0.5 | 53% | 67% |
+| **0.4** | **80%** | **57%** |
+| 0.3 | 86% | 54% |
+
+The dashboard lists the bookings to call, with the highest risk first:
+
+![List of bookings to call, sorted by cancellation risk](docs/calls.png)
+
+What the model looks at the most:
+
+| Information | Weight |
+|---|---|
+| Lead time (days between booking and arrival) | 39% |
+| Market segment (online agency, groups, corporate...) | 18% |
+| Average daily rate | 16% |
+| Customer type | 14% |
+| Nights | 5% |
+| Hotel | 4% |
+| Channel, adults, children and babies | 4% |
+
+**Avoiding data leakage.** The model only uses what the hotel knows on the day of the booking:
+
+- `reservation_status` and `updated_on` are left out because they reveal the outcome.
+- `deposit_type` is left out because it includes payments made after the booking. Without it, accuracy goes from 71% to 70%.
+- `country` is left out because hotels often correct it at check-in, which canceled bookings never reach.
+
+**Limits of these results.** The three limits were compared on the same bookings used to check the model, so the results may be slightly optimistic. The highest risks are mostly group bookings, where an agency cancels many rooms at once.
 
 ## How daily data is simulated
 

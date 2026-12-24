@@ -150,3 +150,41 @@ def by_weekday(nights: pd.DataFrame, theme: str) -> alt.Chart:
         )
         .properties(height=340)
     )
+
+
+def risk_check(bookings: pd.DataFrame, theme: str) -> alt.LayerChart:
+    """Compare the predicted risk, in bands of 10 points, with what happened."""
+    band = (bookings["risk"] * 10).astype(int).clip(upper=9)
+    checked = (
+        bookings.assign(band=band)
+        .groupby("band", as_index=False)
+        .agg(
+            bookings=("risk", "size"), predicted=("risk", "mean"), canceled=("is_canceled", "mean")
+        )
+    )
+    checked["label"] = checked["band"].map(lambda low: f"{low * 10}–{low * 10 + 10}%")
+    base = alt.Chart(checked).encode(
+        x=alt.X(
+            "label:N",
+            title="Risk given by the model",
+            sort=alt.SortField("band"),
+            axis=alt.Axis(labelAngle=0),
+        ),
+        y=alt.Y(
+            "canceled:Q",
+            title="Bookings that were canceled",
+            scale=alt.Scale(domain=[0, 1.05], nice=False),
+            axis=alt.Axis(format="%", values=[0, 0.25, 0.5, 0.75, 1]),
+        ),
+        tooltip=[
+            alt.Tooltip("label:N", title="Risk band"),
+            alt.Tooltip("predicted:Q", title="Average risk", format=".0%"),
+            alt.Tooltip("canceled:Q", title="Canceled", format=".0%"),
+            alt.Tooltip("bookings:Q", title="Bookings", format=","),
+        ],
+    )
+    bars = base.mark_bar(cornerRadiusEnd=4, color=COLORS[theme][0])
+    labels = base.mark_text(dy=-8, fontSize=13, color=LABEL[theme]).encode(
+        text=alt.Text("canceled:Q", format=".0%")
+    )
+    return (bars + labels).properties(height=340)

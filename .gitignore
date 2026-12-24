@@ -12,3 +12,4 @@ transform/dbt_packages/
 .vscode/
 .pytest_cache/
 transform/.user.yml
+data/cancellation_model.txt

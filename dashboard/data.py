@@ -1,4 +1,4 @@
-"""Read the gold tables from the warehouse. The dashboard never writes to it."""
+"""Read the gold tables and the predictions. The dashboard never writes to the warehouse."""
 
 from pathlib import Path
 
@@ -62,4 +62,23 @@ def daily_occupancy() -> pd.DataFrame:
             select max(arrival_month) + interval 1 month from analytics.monthly_revenue
         )
         order by night, hotel
+    """)
+
+
+@st.cache_data(ttl="10m")
+def booking_risk() -> pd.DataFrame:
+    return query("""
+        select
+            booking_id,
+            hotel,
+            arrival_date,
+            nights,
+            market_segment,
+            (nights * average_daily_rate)::double as booking_value,
+            risk,
+            warning,
+            is_canceled
+        from ml.booking_risk
+        join analytics.bookings using (booking_id)
+        order by risk desc, booking_id
     """)

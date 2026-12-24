@@ -13,6 +13,8 @@ What each term means in this project. The technical detail of every column is in
 | **Stay** | A valid booking that was not canceled. |
 | **Revenue** | Nights multiplied by the average daily rate, for stays only. It is counted in full in the month of arrival, even if the stay ends in the next month. |
 | **Occupied room** | One room used for one night. The departure day does not count, because nobody sleeps there that night. |
+| **Cancellation risk** | Probability, from 0 to 1, that a booking will be canceled. The model gives it with what the hotel knows on the day of the booking. |
+| **Warning** | A booking with a risk above 0.4. The hotel should call the customer. |
 | **Channel** | How the booking reached the hotel: travel agencies and tour operators (`TA/TO`), `Direct`, `Corporate` or `GDS` (global distribution systems used by agents). |
 
 ## Quality rules

@@ -42,22 +42,27 @@ def keep_filters() -> None:
             st.session_state[key] = st.session_state[key]
 
 
+def hotel_filter() -> list[str]:
+    st.session_state.setdefault("hotel", "Both hotels")
+    choice = st.segmented_control("Hotel", ["Both hotels", *HOTELS], key="hotel", required=True)
+    return HOTELS if choice == "Both hotels" else [choice]
+
+
 def filters(dates: pd.Series) -> tuple[list[str], pd.Timestamp, pd.Timestamp]:
     """Show the hotel and period filters and return the hotels, first day and last day."""
     first, last = dates.min(), dates.max()
     years = [str(year) for year in range(first.year, last.year + 1)]
-    st.session_state.setdefault("hotel", "Both hotels")
     st.session_state.setdefault("period", ALL_DATES)
 
     with st.container(horizontal=True, vertical_alignment="top"):
-        hotel = st.segmented_control("Hotel", ["Both hotels", *HOTELS], key="hotel", required=True)
+        hotels = hotel_filter()
         period = st.selectbox("Period", [ALL_DATES, LAST_YEAR, *years], key="period", width=200)
 
     if period == LAST_YEAR:
         first = last.to_period("M").to_timestamp() - pd.DateOffset(months=11)
     elif period != ALL_DATES:
         first, last = pd.Timestamp(f"{period}-01-01"), pd.Timestamp(f"{period}-12-31")
-    return (HOTELS if hotel == "Both hotels" else [hotel]), first, last
+    return hotels, first, last
 
 
 def millions(amount: float) -> str:

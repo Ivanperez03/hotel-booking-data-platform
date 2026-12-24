@@ -22,6 +22,7 @@ page = st.navigation(
         st.Page("views/cancellations.py", title="Cancellations", icon=":material/event_busy:"),
         st.Page("views/revenue.py", title="Revenue", icon=":material/payments:"),
         st.Page("views/occupancy.py", title="Occupancy", icon=":material/hotel:"),
+        st.Page("views/risk.py", title="Cancellation risk", icon=":material/notifications_active:"),
     ],
     position="top",
 )
