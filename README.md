@@ -4,16 +4,6 @@ An end-to-end data platform that takes hotel bookings from raw files to a cancel
 
 > **Status:** version 1 works from end to end on a local computer, from daily ingestion to the cancellation risk.
 
-## Results at a glance
-
-- **The model catches 80% of cancellations** on 22,136 bookings it had never seen, and 57% of its warnings are right. To do so it warns about 57% of the bookings, so the hotel starts with the highest risks.
-- **The risk can be trusted.** Of the bookings with a risk between 70% and 80%, 79% were canceled.
-- **Lead time matters most.** Only 10% of bookings made a week or less before arrival are canceled, against 57% of those made more than 180 days before.
-
-![Share of canceled bookings for each level of risk](docs/risk.png)
-
-See [how the model works](#cancellation-model) and its limits.
-
 ## Architecture
 
 ```mermaid
@@ -27,15 +17,6 @@ flowchart LR
     G -.-> D
     G -.-> F
 ```
-
-## Roadmap
-
-- [x] Project setup and dataset download
-- [x] Daily ingestion
-- [x] Models and data quality tests
-- [x] Dashboard
-- [x] Cancellation model
-- [x] Daily orchestration
 
 ## Getting started
 
@@ -100,7 +81,7 @@ The rules and the meaning of each metric are in the [business glossary](docs/glo
 
 ## Dashboard
 
-![Overview page with key figures, monthly revenue and cancellations by channel](docs/dashboard.png)
+<img src="docs/dashboard.png" alt="Overview page with key figures, monthly revenue and cancellations by channel" width="600">
 
 | File | What it does |
 |---|---|
@@ -132,9 +113,11 @@ The hotel is warned when the risk is above 0.4. This limit was chosen by compari
 | **0.4** | **80%** | **57%** |
 | 0.3 | 86% | 54% |
 
+The risk can be trusted: of the bookings with a risk between 70% and 80%, 79% were canceled.
+
 The dashboard lists the bookings to call, with the highest risk first:
 
-![List of bookings to call, sorted by cancellation risk](docs/calls.png)
+<img src="docs/calls.png" alt="List of bookings to call, sorted by cancellation risk" width="600">
 
 What the model looks at the most:
 
@@ -162,7 +145,7 @@ Airflow runs the pipeline every day at midnight. Each task starts only if the pr
 
 `load_bookings` → `transform` → `predict`
 
-![Airflow page with the three daily tasks in green](docs/airflow.png)
+<img src="docs/airflow.png" alt="Airflow page with the three daily tasks in green" width="600">
 
 - **Which day it loads:** the day that has just ended, so no booking made late at night is missed.
 - **If a task fails:** it is retried twice, five minutes apart. The next tasks do not run, so no risk is calculated from incomplete data.
@@ -212,3 +195,11 @@ Other details that may have changed over time, such as the assigned room, always
 119,390 bookings from two hotels in Portugal, with arrivals from July 2015 to August 2017.
 
 Source: Antonio, N., de Almeida, A. and Nunes, L. (2019), [Hotel booking demand datasets](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6297060/), *Data in Brief*, 22. Downloaded from the [TidyTuesday copy](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11).
+
+## License
+
+Copyright © 2026 [Ivanperez03](https://github.com/Ivanperez03).
+
+You can read, run and adapt this code to learn or for any other noncommercial purpose, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). **Commercial use is not allowed** without written permission.
+
+The dataset belongs to its authors and is not covered by this license.
